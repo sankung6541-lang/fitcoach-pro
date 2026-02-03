@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCoach Pro - โค้ชออกกำลังกายส่วนตัว</title>
+    <meta name="description" content="ระบบโค้ชออกกำลังกายแบบมืออาชีพ วางแผน ติดตามผล พร้อมคำแนะนำครบวงจร">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitCoach Pro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>แดชบอร์ด</span>
+            </li>
+            <li class="nav-item" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>โปรไฟล์</span>
+            </li>
+            <li class="nav-item" data-page="workouts">
+                <i class="fas fa-calendar-alt"></i>
+                <span>แผนออกกำลังกาย</span>
+            </li>
+            <li class="nav-item" data-page="exercises">
+                <i class="fas fa-running"></i>
+                <span>คลังท่าออกกำลังกาย</span>
+            </li>
+            <li class="nav-item" data-page="workout-mode">
+                <i class="fas fa-play-circle"></i>
+                <span>เริ่มออกกำลังกาย</span>
+            </li>
+            <li class="nav-item" data-page="nutrition">
+                <i class="fas fa-apple-alt"></i>
+                <span>โภชนาการ</span>
+            </li>
+            <li class="nav-item" data-page="stats">
+                <i class="fas fa-chart-line"></i>
+                <span>สถิติ</span>
+            </li>
+            <li class="nav-item" data-page="achievements">
+                <i class="fas fa-trophy"></i>
+                <span>ความสำเร็จ</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="streak-badge">
+                <i class="fas fa-fire"></i>
+                <span id="streakCount">0</span> วันติดต่อกัน
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">แดชบอร์ด</h1>
+            </div>
+            <div class="header-right">
+                <div class="motivation-quote" id="motivationQuote">
+                    "ทุกก้าวเล็กๆ นำไปสู่เป้าหมายใหญ่"
+                </div>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="เปลี่ยนธีม">
+                    <i class="fas fa-sun" id="themeIcon"></i>
+                </button>
+                <div class="user-avatar" id="userAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Pages Container -->
+        <div class="pages-container">
+
+            <!-- Dashboard Page -->
+            <section class="page active" id="page-dashboard">
+                <div class="dashboard-grid">
+                    <!-- Welcome Card -->
+                    <div class="card welcome-card">
+                        <div class="welcome-content">
+                            <h2>สวัสดี, <span id="userName">นักกีฬา</span>!</h2>
+                            <p>วันนี้คุณพร้อมที่จะเปลี่ยนแปลงตัวเองหรือยัง?</p>
+                            <button class="btn btn-primary" onclick="navigateTo('workout-mode')">
+                                <i class="fas fa-play"></i> เริ่มออกกำลังกาย
+                            </button>
+                        </div>
+                        <div class="welcome-illustration">
+                            <i class="fas fa-running"></i>
+                        </div>
+                    </div>
+
+                    <!-- Today's Plan -->
+                    <div class="card today-plan">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-day"></i> แผนวันนี้</h3>
+                            <span class="badge" id="todayDate"></span>
+                        </div>
+                        <div class="today-workout" id="todayWorkout">
+                            <p class="no-plan">ยังไม่มีแผนสำหรับวันนี้</p>
+                            <button class="btn btn-outline" onclick="navigateTo('workouts')">
+                                สร้างแผน
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="card stat-card">
+                        <div class="stat-icon calories">
+                            <i class="fas fa-fire-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="todayCalories">0</span>
+                            <span class="stat-label">แคลอรี่เผาผลาญ</span>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon time">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="todayTime">0 <small>นาที</small></span>
+                            <span class="stat-label">เวลาออกกำลังกาย</span>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon workouts">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalWorkouts">0</span>
+                            <span class="stat-label">ครั้งที่ออกกำลังกาย</span>
+                        </div>
+                    </div>
+
+                    <!-- Today's Workout Recommendation -->
+                    <div class="card today-workout-card glass">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-day"></i> วันนี้เล่นอะไรดี?</h3>
+                        </div>
+                        <div id="todayWorkout">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Weekly Progress -->
+                    <div class="card weekly-progress">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> ความก้าวหน้าสัปดาห์นี้</h3>
+                        </div>
+                        <div class="week-days" id="weekDays">
+                            <!-- Generated by JS -->
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="weeklyProgress" style="width: 0%"></div>
+                        </div>
+                        <p class="progress-text"><span id="weeklyProgressText">0</span>/7 วัน</p>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card quick-actions">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bolt"></i> ทางลัด</h3>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="navigateTo('exercises')">
+                                <i class="fas fa-search"></i>
+                                <span>ค้นหาท่า</span>
+                            </button>
+                            <button class="action-btn" onclick="navigateTo('nutrition')">
+                                <i class="fas fa-utensils"></i>
+                                <span>บันทึกอาหาร</span>
+                            </button>
+                            <button class="action-btn" onclick="logWeight()">
+                                <i class="fas fa-weight"></i>
+                                <span>บันทึกน้ำหนัก</span>
+                            </button>
+                            <button class="action-btn" onclick="navigateTo('stats')">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>ดูสถิติ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card recent-activity">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> กิจกรรมล่าสุด</h3>
+                        </div>
+                        <div class="activity-list" id="recentActivity">
+                            <p class="no-activity">ยังไม่มีกิจกรรม</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Page -->
+            <section class="page" id="page-profile">
+                <div class="profile-container">
+                    <div class="card profile-card">
+                        <div class="profile-header">
+                            <div class="avatar-large">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h2 id="profileName">ตั้งค่าโปรไฟล์</h2>
+                        </div>
+
+                        <form class="profile-form" id="profileForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inputName">ชื่อ</label>
+                                    <input type="text" id="inputName" placeholder="ชื่อของคุณ">
+                                </div>
+                                <div class="form-group">
+                                    <label for="inputAge">อายุ</label>
+                                    <input type="number" id="inputAge" placeholder="ปี" min="10" max="100">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inputGender">เพศ</label>
+                                    <select id="inputGender">
+                                        <option value="">เลือก</option>
+                                        <option value="male">ชาย</option>
+                                        <option value="female">หญิง</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inputHeight">ส่วนสูง (ซม.)</label>
+                                    <input type="number" id="inputHeight" placeholder="170" min="100" max="250">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inputWeight">น้ำหนัก (กก.)</label>
+                                    <input type="number" id="inputWeight" placeholder="70" min="30" max="300"
+                                        step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="inputTargetWeight">น้ำหนักเป้าหมาย (กก.)</label>
+                                    <input type="number" id="inputTargetWeight" placeholder="65" min="30" max="300"
+                                        step="0.1">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="inputGoal">เป้าหมาย</label>
+                                <select id="inputGoal">
+                                    <option value="">เลือกเป้าหมาย</option>
+                                    <option value="lose">ลดน้ำหนัก</option>
+                                    <option value="gain">เพิ่มกล้ามเนื้อ</option>
+                                    <option value="maintain">รักษาสุขภาพ</option>
+                                    <option value="endurance">เพิ่มความอึด</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="inputLevel">ระดับความฟิต</label>
+                                <select id="inputLevel">
+                                    <option value="">เลือกระดับ</option>
+                                    <option value="beginner">มือใหม่</option>
+                                    <option value="intermediate">ปานกลาง</option>
+                                    <option value="advanced">มืออาชีพ</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="inputActivity">ระดับกิจกรรมประจำวัน</label>
+                                <select id="inputActivity">
+                                    <option value="">เลือก</option>
+                                    <option value="sedentary">นั่งทำงาน (ไม่ค่อยขยับ)</option>
+                                    <option value="light">เบา (ออกกำลังกาย 1-3 วัน/สัปดาห์)</option>
+                                    <option value="moderate">ปานกลาง (ออกกำลังกาย 3-5 วัน/สัปดาห์)</option>
+                                    <option value="active">กระฉับกระเฉง (ออกกำลังกาย 6-7 วัน/สัปดาห์)</option>
+                                    <option value="very_active">มาก (ออกกำลังกายหนักทุกวัน)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-save"></i> บันทึกโปรไฟล์
+                            </button>
+                        </form>
+
+                        <div class="notifications-section"
+                            style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                            <h3><i class="fas fa-bell"></i> การแจ้งเตือน</h3>
+                            <div class="form-row" style="align-items: center;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label style="margin-bottom: 0; margin-right: 15px;">เตือนออกกำลังกาย</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this)">
+                                        <label for="reminderToggle"></label>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0; margin-left: 20px;">
+                                    <label style="margin-bottom: 0; margin-right: 15px;">เสียงบอกท่า</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="voiceToggle" onchange="toggleTTS(this)">
+                                        <label for="voiceToggle"></label>
+                                    </div>
+                                </div>
+                                <div class="form-group" id="reminderTimeGroup"
+                                    style="display: none; margin-bottom: 0; flex: 1; max-width: 150px;">
+                                    <input type="time" id="reminderTime" onchange="saveReminderTime(this)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="data-management">
+                            <h3><i class="fas fa-database"></i> การจัดการข้อมูล</h3>
+                            <div class="backup-buttons">
+                                <button class="btn btn-outline" onclick="exportData()">
+                                    <i class="fas fa-file-export"></i> สำรองข้อมูล (Export)
+                                </button>
+                                <button class="btn btn-outline" onclick="triggerImport()">
+                                    <i class="fas fa-file-import"></i> กู้คืนข้อมูล (Import)
+                                </button>
+                                <input type="file" id="importFile" accept=".json" style="display: none;"
+                                    onchange="importData(this)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card bmi-card">
+                        <h3><i class="fas fa-heartbeat"></i> ข้อมูลสุขภาพ</h3>
+                        <div class="health-stats">
+                            <div class="health-stat">
+                                <span class="health-label">BMI</span>
+                                <span class="health-value" id="bmiValue">--</span>
+                                <span class="health-status" id="bmiStatus">กรุณากรอกข้อมูล</span>
+                            </div>
+                            <div class="health-stat">
+                                <span class="health-label">TDEE</span>
+                                <span class="health-value" id="tdeeValue">--</span>
+                                <span class="health-status">แคลอรี่/วัน</span>
+                            </div>
+                            <div class="health-stat">
+                                <span class="health-label">แคลอรี่แนะนำ</span>
+                                <span class="health-value" id="recommendedCalories">--</span>
+                                <span class="health-status" id="caloriesGoal">ตามเป้าหมาย</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workouts Page -->
+            <section class="page" id="page-workouts">
+                <div class="workouts-container">
+                    <!-- Preset Plans -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-star"></i> แผนสำเร็จรูป</h3>
+                        </div>
+                        <div class="preset-plans" id="presetPlans">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- My Plans -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-folder"></i> แผนของฉัน</h3>
+                            <button class="btn btn-sm btn-primary" onclick="showCreatePlan()">
+                                <i class="fas fa-plus"></i> สร้างแผน
+                            </button>
+                        </div>
+                        <div class="my-plans" id="myPlans">
+                            <p class="no-plans">ยังไม่มีแผนที่สร้างเอง</p>
+                        </div>
+                    </div>
+
+                    <!-- Calendar -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar"></i> ปฏิทินการออกกำลังกาย</h3>
+                            <div class="calendar-nav">
+                                <button onclick="prevMonth()"><i class="fas fa-chevron-left"></i></button>
+                                <span id="currentMonth"></span>
+                                <button onclick="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar" id="calendar">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exercises Library -->
+            <section class="page" id="page-exercises">
+                <div class="exercises-container">
+                    <!-- Search & Filter -->
+                    <div class="card search-card">
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="exerciseSearch" placeholder="ค้นหาท่าออกกำลังกาย...">
+                        </div>
+                        <div class="filter-tabs" id="filterTabs">
+                            <button class="filter-tab active" data-filter="all">ทั้งหมด</button>
+                            <button class="filter-tab" data-filter="chest">หน้าอก</button>
+                            <button class="filter-tab" data-filter="back">หลัง</button>
+                            <button class="filter-tab" data-filter="shoulders">ไหล่</button>
+                            <button class="filter-tab" data-filter="arms">แขน</button>
+                            <button class="filter-tab" data-filter="legs">ขา</button>
+                            <button class="filter-tab" data-filter="core">แกนกลาง</button>
+                            <button class="filter-tab" data-filter="cardio">คาร์ดิโอ</button>
+                            <button class="filter-tab" data-filter="equipment">🏋️ อุปกรณ์</button>
+                        </div>
+                    </div>
+
+                    <!-- Exercises Grid -->
+                    <div class="exercises-grid" id="exercisesGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workout Mode -->
+            <section class="page" id="page-workout-mode">
+                <div class="workout-mode-container">
+                    <!-- Workout Selection -->
+                    <div class="workout-selection" id="workoutSelection">
+                        <div class="card">
+                            <h3><i class="fas fa-play-circle"></i> เลือกการออกกำลังกาย</h3>
+                            <div class="workout-options" id="workoutOptions">
+                                <!-- Quick Start Options -->
+                                <div class="quick-start-section">
+                                    <h4>เริ่มเร็ว</h4>
+                                    <div class="quick-options">
+                                        <button class="quick-option" onclick="startQuickWorkout('fullbody')">
+                                            <i class="fas fa-child"></i>
+                                            <span>Full Body</span>
+                                            <small>30 นาที</small>
+                                        </button>
+                                        <button class="quick-option" onclick="startQuickWorkout('hiit')">
+                                            <i class="fas fa-bolt"></i>
+                                            <span>HIIT</span>
+                                            <small>20 นาที</small>
+                                        </button>
+                                        <button class="quick-option" onclick="startQuickWorkout('stretch')">
+                                            <i class="fas fa-spa"></i>
+                                            <span>ยืดเหยียด</span>
+                                            <small>15 นาที</small>
+                                        </button>
+                                        <button class="quick-option" onclick="startQuickWorkout('cardio')">
+                                            <i class="fas fa-heartbeat"></i>
+                                            <span>คาร์ดิโอ</span>
+                                            <small>25 นาที</small>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Mixed Equipment Plans -->
+                                <div class="mixed-plans-section">
+                                    <h4><i class="fas fa-dumbbell"></i> ท่าผสมอุปกรณ์</h4>
+                                    <div class="mixed-options">
+                                        <button class="quick-option equipment-mix"
+                                            onclick="startQuickWorkout('dumbbell-combo')">
+                                            <i class="fas fa-dumbbell"></i>
+                                            <span>ท่าผสมดัมเบล 💪</span>
+                                            <small>30 นาที</small>
+                                        </button>
+                                        <button class="quick-option equipment-mix"
+                                            onclick="startQuickWorkout('total-mix')">
+                                            <i class="fas fa-fire"></i>
+                                            <span>รวมท่าทั้งตัว 🔥</span>
+                                            <small>40 นาที</small>
+                                        </button>
+                                        <button class="quick-option equipment-mix"
+                                            onclick="startQuickWorkout('strength-circuit')">
+                                            <i class="fas fa-repeat"></i>
+                                            <span>วงจรสร้างกล้าม 🏋️</span>
+                                            <small>35 นาที</small>
+                                        </button>
+                                        <button class="quick-option equipment-mix"
+                                            onclick="startQuickWorkout('home-gym')">
+                                            <i class="fas fa-house"></i>
+                                            <span>ยิมที่บ้าน 🏠</span>
+                                            <small>30 นาที</small>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Today's Plan -->
+                                <div class="today-plan-section" id="todayPlanSection">
+                                    <h4>แผนวันนี้</h4>
+                                    <div id="todayPlanWorkout"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Workout -->
+                    <div class="active-workout hidden" id="activeWorkout">
+                        <div class="workout-header-bar">
+                            <button class="btn btn-ghost" onclick="endWorkout()">
+                                <i class="fas fa-times"></i> ออก
+                            </button>
+                            <span class="workout-name" id="activeWorkoutName">กำลังออกกำลังกาย</span>
+                            <span class="workout-timer" id="totalTimer">00:00</span>
+                        </div>
+
+                        <!-- Current Exercise -->
+                        <div class="current-exercise-card">
+                            <div class="exercise-progress">
+                                <span id="exerciseProgress">1/10</span>
+                            </div>
+                            <h2 class="exercise-name" id="currentExerciseName">Push Ups</h2>
+                            <p class="exercise-target" id="currentExerciseTarget">15 ครั้ง x 3 เซ็ต</p>
+
+                            <!-- Exercise Image & Instructions -->
+                            <div class="exercise-detail-panel">
+                                <div class="exercise-image-container">
+                                    <img id="exerciseImage" src="images/exercises/push_ups.png" alt="Exercise"
+                                        onerror="this.style.display='none'; document.getElementById('exerciseIconFallback').style.display='flex';">
+                                    <div class="exercise-icon-fallback" id="exerciseIconFallback">
+                                        <i class="fas fa-dumbbell" id="exerciseIcon"></i>
+                                    </div>
+                                </div>
+                                <div class="exercise-instructions-panel">
+                                    <h4><i class="fas fa-list-ol"></i> วิธีทำ</h4>
+                                    <ol id="exerciseInstructions">
+                                        <!-- Generated by JS -->
+                                    </ol>
+                                    <div class="exercise-muscles">
+                                        <i class="fas fa-bullseye"></i>
+                                        <span id="exerciseMuscles">กล้ามเนื้อที่ใช้</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sets-tracker" id="setsTracker">
+                                <!-- Generated by JS -->
+                            </div>
+
+                            <div class="exercise-controls">
+                                <button class="btn btn-lg btn-outline" onclick="prevExercise()">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button class="btn btn-lg btn-primary glow" onclick="completeSet()">
+                                    <i class="fas fa-check"></i> เสร็จเซ็ต
+                                </button>
+                                <button class="btn btn-lg btn-outline" onclick="nextExercise()">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Rest Timer -->
+                        <div class="rest-timer hidden" id="restTimer">
+                            <div class="rest-overlay">
+                                <h2>พัก</h2>
+                                <div class="rest-countdown" id="restCountdown">60</div>
+                                <p>วินาที</p>
+                                <button class="btn btn-primary" onclick="skipRest()">ข้ามพัก</button>
+                            </div>
+                        </div>
+
+                        <!-- Workout Summary -->
+                        <div class="up-next">
+                            <h4>ถัดไป</h4>
+                            <div id="upNextExercise">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Workout Complete -->
+                    <div class="workout-complete hidden" id="workoutComplete">
+                        <div class="complete-card">
+                            <div class="complete-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <h2>ยอดเยี่ยม!</h2>
+                            <p>คุณทำสำเร็จแล้ว!</p>
+
+                            <div class="complete-stats">
+                                <div class="complete-stat">
+                                    <i class="fas fa-clock"></i>
+                                    <span id="completeDuration">00:00</span>
+                                    <label>เวลา</label>
+                                </div>
+                                <div class="complete-stat">
+                                    <i class="fas fa-fire"></i>
+                                    <span id="completeCalories">0</span>
+                                    <label>แคลอรี่</label>
+                                </div>
+                                <div class="complete-stat">
+                                    <i class="fas fa-dumbbell"></i>
+                                    <span id="completeExercises">0</span>
+                                    <label>ท่า</label>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary btn-block" onclick="finishWorkout()">
+                                <i class="fas fa-home"></i> กลับหน้าหลัก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Nutrition Page -->
+            <section class="page" id="page-nutrition">
+                <div class="nutrition-container">
+                    <!-- Daily Summary -->
+                    <div class="card nutrition-summary">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-pie"></i> สรุปวันนี้</h3>
+                            <span class="date-badge" id="nutritionDate"></span>
+                        </div>
+                        <div class="calories-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="bg" cx="50" cy="50" r="45" />
+                                <circle class="progress" id="caloriesRing" cx="50" cy="50" r="45" />
+                            </svg>
+                            <div class="calories-center">
+                                <span class="consumed" id="consumedCalories">0</span>
+                                <span class="divider">/</span>
+                                <span class="target" id="targetCalories">2000</span>
+                                <span class="unit">kcal</span>
+                            </div>
+                        </div>
+                        <div class="macros-bar">
+                            <div class="macro">
+                                <span class="macro-label">โปรตีน</span>
+                                <div class="macro-progress">
+                                    <div class="macro-fill protein" id="proteinBar" style="width: 0%"></div>
+                                </div>
+                                <span class="macro-value" id="proteinValue">0g</span>
+                            </div>
+                            <div class="macro">
+                                <span class="macro-label">คาร์บ</span>
+                                <div class="macro-progress">
+                                    <div class="macro-fill carbs" id="carbsBar" style="width: 0%"></div>
+                                </div>
+                                <span class="macro-value" id="carbsValue">0g</span>
+                            </div>
+                            <div class="macro">
+                                <span class="macro-label">ไขมัน</span>
+                                <div class="macro-progress">
+                                    <div class="macro-fill fat" id="fatBar" style="width: 0%"></div>
+                                </div>
+                                <span class="macro-value" id="fatValue">0g</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Food -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-plus-circle"></i> เพิ่มอาหาร</h3>
+                        </div>
+                        <div class="meal-tabs">
+                            <button class="meal-tab active" data-meal="breakfast">
+                                <i class="fas fa-sun"></i> เช้า
+                            </button>
+                            <button class="meal-tab" data-meal="lunch">
+                                <i class="fas fa-cloud-sun"></i> กลางวัน
+                            </button>
+                            <button class="meal-tab" data-meal="dinner">
+                                <i class="fas fa-moon"></i> เย็น
+                            </button>
+                            <button class="meal-tab" data-meal="snack">
+                                <i class="fas fa-cookie"></i> ของว่าง
+                            </button>
+                        </div>
+                        <div class="food-search">
+                            <input type="text" id="foodSearch" placeholder="ค้นหาอาหาร...">
+                            <button class="btn btn-primary" onclick="showAddFoodModal()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="food-suggestions" id="foodSuggestions">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Today's Food Log -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-list"></i> บันทึกอาหารวันนี้</h3>
+                        </div>
+                        <div class="food-log" id="foodLog">
+                            <p class="no-food">ยังไม่มีบันทึกอาหาร</p>
+                        </div>
+                    </div>
+
+                    <!-- Meal Suggestions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-lightbulb"></i> แนะนำมื้ออาหาร</h3>
+                        </div>
+                        <div class="meal-suggestions" id="mealSuggestions">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Page -->
+            <section class="page" id="page-stats">
+                <div class="stats-container">
+                    <!-- Workout Calendar -->
+                    <div class="card calendar-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-days"></i> ปฏิทินออกกำลังกาย</h3>
+                        </div>
+                        <div id="calendarContainer" class="calendar-container">
+                            <!-- Generated by calendar.js -->
+                        </div>
+                    </div>
+
+                    <!-- Weight Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-weight"></i> กราฟน้ำหนัก</h3>
+                            <button class="btn btn-sm btn-outline" onclick="logWeight()">
+                                <i class="fas fa-plus"></i> บันทึก
+                            </button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Workout Stats -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-dumbbell"></i> สถิติการออกกำลังกาย</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="workoutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Calories Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-fire"></i> แคลอรี่</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="caloriesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Body Measurements -->
+                    <div class="card measurements-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-ruler-combined"></i> สัดส่วนร่างกาย</h3>
+                            <button class="btn btn-sm btn-outline" onclick="logMeasurement()">
+                                <i class="fas fa-plus"></i> บันทึก
+                            </button>
+                        </div>
+                        <div id="measurementsContainer" class="measurements-container">
+                            <!-- Generated by measurements.js -->
+                        </div>
+                    </div>
+
+                    <!-- Progress Photos -->
+                    <div class="card photo-gallery-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-camera"></i> รูปถ่ายความก้าวหน้า</h3>
+                            <button class="btn btn-sm btn-outline" onclick="triggerPhotoUpload()">
+                                <i class="fas fa-plus"></i> เพิ่มรูป
+                            </button>
+                            <input type="file" id="photoInput" accept="image/*" style="display: none;"
+                                onchange="handlePhotoUpload(this)">
+                        </div>
+                        <div id="photoGallery" class="photo-gallery">
+                            <div class="empty-state" style="padding: 20px 0; text-align: center;">
+                                <i class="fas fa-images"
+                                    style="font-size: 2rem; color: var(--text-muted); margin-bottom: 10px;"></i>
+                                <p style="color: var(--text-muted);">บันทึกรูปเพื่อดูความเปลี่ยนแปลง</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats -->
+                    <div class="card stats-summary">
+                        <div class="card-header">
+                            <h3><i class="fas fa-trophy"></i> สรุปทั้งหมด</h3>
+                        </div>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span class="summary-value" id="totalWorkoutDays">0</span>
+                                <span class="summary-label">วันที่ออกกำลังกาย</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-fire-alt"></i>
+                                <span class="summary-value" id="totalCaloriesBurned">0</span>
+                                <span class="summary-label">แคลอรี่เผาผลาญ</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="summary-value" id="totalWorkoutTime">0</span>
+                                <span class="summary-label">ชั่วโมงออกกำลังกาย</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-fire"></i>
+                                <span class="summary-value" id="longestStreak">0</span>
+                                <span class="summary-label">Streak สูงสุด</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Achievements Page -->
+            <section class="page" id="page-achievements">
+                <div class="achievements-container">
+                    <!-- Streak -->
+                    <div class="card streak-card-lg">
+                        <div class="streak-flame">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="streak-info">
+                            <span class="streak-number" id="currentStreak">0</span>
+                            <span class="streak-text">วันติดต่อกัน</span>
+                        </div>
+                        <p class="streak-motivation" id="streakMotivation">เริ่มต้นสะสม Streak วันนี้!</p>
+                    </div>
+
+                    <!-- Weekly Challenge -->
+                    <div class="card challenge-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-trophy"></i> ชาเลนจ์ประจำสัปดาห์</h3>
+                            <span class="challenge-time" id="challengeTimeLeft">เหลือ 3 วัน</span>
+                        </div>
+                        <div class="challenge-content">
+                            <div class="challenge-icon">
+                                <i class="fas fa-fire-alt" id="challengeIcon"></i>
+                            </div>
+                            <div class="challenge-details">
+                                <h4 id="challengeName">เบิร์นแคลอรี่มาราธอน</h4>
+                                <p id="challengeDesc">เผาผลาญแคลอรี่รวม 2,000 kcal ในสัปดาห์นี้</p>
+                                <div class="challenge-progress-container">
+                                    <div class="challenge-progress-bar">
+                                        <div class="challenge-progress-fill" id="challengeFill" style="width: 0%"></div>
+                                    </div>
+                                    <div class="challenge-stats">
+                                        <span id="challengeCurrent">0</span> / <span id="challengeTarget">2000</span>
+                                        kcal
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" id="claimRewardBtn"
+                                    onclick="claimChallengeReward()" disabled>
+                                    <i class="fas fa-gift"></i> รับรางวัล 500 XP
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-medal"></i> เหรียญรางวัล</h3>
+                        </div>
+                        <div class="badges-grid" id="badgesGrid">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Milestones -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-flag-checkered"></i> เป้าหมายหลัก</h3>
+                        </div>
+                        <div class="milestones" id="milestones">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Level Progress -->
+                    <div class="card level-card">
+                        <div class="level-header">
+                            <span class="level-badge" id="currentLevel">Lv.1</span>
+                            <span class="level-title" id="levelTitle">นักกีฬามือใหม่</span>
+                        </div>
+                        <div class="level-progress-bar">
+                            <div class="level-fill" id="levelFill" style="width: 0%"></div>
+                        </div>
+                        <p class="level-exp"><span id="currentExp">0</span> / <span id="nextLevelExp">100</span> XP</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Exercise Detail Modal -->
+    <div class="modal" id="exerciseModal">
+        <div class="modal-overlay" onclick="closeModal('exerciseModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('exerciseModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="exercise-detail" id="exerciseDetail">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Food Modal -->
+    <div class="modal" id="addFoodModal">
+        <div class="modal-overlay" onclick="closeModal('addFoodModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('addFoodModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>เพิ่มอาหาร</h3>
+            <form id="addFoodForm">
+                <div class="form-group">
+                    <label>ชื่ออาหาร</label>
+                    <input type="text" id="foodName" required>
+                </div>
+                <div class="form-group">
+                    <label>แคลอรี่</label>
+                    <input type="number" id="foodCalories" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>โปรตีน (g)</label>
+                        <input type="number" id="foodProtein" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>คาร์บ (g)</label>
+                        <input type="number" id="foodCarbs" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>ไขมัน (g)</label>
+                        <input type="number" id="foodFat" value="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-plus"></i> เพิ่ม
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Weight Log Modal -->
+    <div class="modal" id="weightModal">
+        <div class="modal-overlay" onclick="closeModal('weightModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('weightModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>บันทึกน้ำหนัก</h3>
+            <form id="weightForm">
+                <div class="form-group">
+                    <label>น้ำหนัก (กก.)</label>
+                    <input type="number" id="newWeight" step="0.1" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> บันทึก
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Measurement Modal -->
+    <div class="modal" id="measurementModal">
+        <div class="modal-overlay" onclick="closeMeasurementModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeMeasurementModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3><i class="fas fa-ruler-combined"></i> บันทึกสัดส่วนร่างกาย</h3>
+            <form onsubmit="saveMeasurementForm(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>รอบเอว (ซม.)</label>
+                        <input type="number" id="measureWaist" step="0.1" placeholder="เช่น 75">
+                    </div>
+                    <div class="form-group">
+                        <label>รอบหน้าอก (ซม.)</label>
+                        <input type="number" id="measureChest" step="0.1" placeholder="เช่น 95">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>รอบแขน (ซม.)</label>
+                        <input type="number" id="measureArms" step="0.1" placeholder="เช่น 35">
+                    </div>
+                    <div class="form-group">
+                        <label>รอบต้นขา (ซม.)</label>
+                        <input type="number" id="measureThigh" step="0.1" placeholder="เช่น 55">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>รอบสะโพก (ซม.)</label>
+                    <input type="number" id="measureHips" step="0.1" placeholder="เช่น 90">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> บันทึก
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Plan Modal -->
+    <div class="modal" id="createPlanModal">
+        <div class="modal-overlay" onclick="closeModal('createPlanModal')"></div>
+        <div class="modal-content modal-lg">
+            <button class="modal-close" onclick="closeModal('createPlanModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>สร้างแผนออกกำลังกาย</h3>
+            <form id="createPlanForm">
+                <div class="form-group">
+                    <label>ชื่อแผน</label>
+                    <input type="text" id="planName" required>
+                </div>
+                <div class="form-group">
+                    <label>เลือกท่าออกกำลังกาย</label>
+                    <div class="exercise-selector" id="exerciseSelector">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+                <div class="selected-exercises" id="selectedExercises">
+                    <h4>ท่าที่เลือก</h4>
+                    <div id="selectedList"></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> บันทึกแผน
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->\r
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Music Player -->
+    <div id="musicPlayer" class="music-player minimized">
+        <div class="music-controls">
+            <button class="btn-icon" onclick="prevTrack()"><i class="fas fa-step-backward"></i></button>
+            <button class="btn-icon" onclick="togglePlay()"><i class="fas fa-play" id="playIcon"></i></button>
+            <button class="btn-icon" onclick="nextTrack()"><i class="fas fa-step-forward"></i></button>
+        </div>
+        <div class="music-info">
+            <span id="trackName" class="track-name">เพลง: Motivation Mix</span>
+        </div>
+        <button class="music-toggle" onclick="toggleMusicPlayer()">
+            <i class="fas fa-music"></i>
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/exercises.js"></script>
+    <script src="js/workouts.js"></script>
+    <script src="js/nutrition.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/measurements.js"></script>
+    <script src="js/photos.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
